@@ -1,0 +1,24 @@
+name: Build 3DS Homebrew
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install extra libraries and build
+        run: |
+          dkp-pacman -Syu --noconfirm 3ds-curl 3ds-jansson 3ds-zlib
+          make
+
+      - name: Upload compiled files
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitHub3DS-compiled
+          path: |
+            *.3dsx
+            *.cia
