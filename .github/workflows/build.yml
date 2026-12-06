@@ -1,5 +1,5 @@
 name: Build 3DS Homebrew
-on: [push]
+on: [push, workflow_dispatch]
 
 jobs:
   build:
@@ -10,8 +10,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install extra libraries and build
+      - name: Install tools, libraries, and build
         run: |
+          apt-get update && apt-get install -y wget unzip
+          wget -q https://github.com -O makerom.zip
+          unzip -o makerom.zip -d /usr/local/bin/ && chmod +x /usr/local/bin/makerom
+          wget -q https://github.com -O bannertool.zip
+          unzip -o bannertool.zip linux-x86_64/bannertool -d /tmp/ && mv /tmp/linux-x86_64/bannertool /usr/local/bin/ && chmod +x /usr/local/bin/bannertool
           dkp-pacman -Syu --noconfirm 3ds-curl 3ds-jansson 3ds-zlib
           make
 
